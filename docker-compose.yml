@@ -1,0 +1,33 @@
+name: 3davatar
+
+services:
+  client:
+    container_name: client
+    build:
+      context: .
+    volumes:
+      - ./_config/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "7101:80"
+    restart: unless-stopped
+    networks:
+      - 3davatar_network
+
+  pyapi:
+    container_name: pyapi
+    build: 
+      context: ./python-tts
+    ports:
+      - "7105:80"
+    volumes:
+      - ./python-tts/app:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - 3davatar_network
+
+networks:
+  3davatar_network:
+    name: 3davatar_network
+    driver: bridge
